@@ -54,7 +54,8 @@ const args = process.argv.slice(2);
 // npx は一度ダウンロードしたものを使い回すので、古い版が動くことがある。
 // 起動時に GitHub の最新版と比べ、違っていれば最新版を動かす(この CLI は1ファイルで依存なし)
 async function runLatestIfOutdated() {
-  if (process.env.SAIFUBAN_NO_UPDATE) return;
+  // --no-update: Claude プラグインに同梱した版はこれで動かす(外からコードを取ってこない)
+  if (process.env.SAIFUBAN_NO_UPDATE || args.includes("--no-update")) return;
   try {
     const ctl = new AbortController();
     const t = setTimeout(() => ctl.abort(), 4000);

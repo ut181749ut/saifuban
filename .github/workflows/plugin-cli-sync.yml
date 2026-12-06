@@ -1,0 +1,8 @@
+name: plugin CLI copy is up to date
+on: [push, pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmp cli/saifuban.mjs plugins/saifuban/cli/saifuban.mjs || (echo "Run: cp cli/saifuban.mjs plugins/saifuban/cli/saifuban.mjs" && exit 1)
