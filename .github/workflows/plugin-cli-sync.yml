@@ -5,4 +5,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: cmp cli/saifuban.mjs plugins/saifuban/cli/saifuban.mjs || (echo "Run: cp cli/saifuban.mjs plugins/saifuban/cli/saifuban.mjs" && exit 1)
+      - name: Compare cli/saifuban.mjs with the copy in the plugin
+        run: |
+          cmp cli/saifuban.mjs plugins/saifuban/cli/saifuban.mjs || { echo "Copy it again: cp cli/saifuban.mjs plugins/saifuban/cli/saifuban.mjs"; exit 1; }
