@@ -8,7 +8,7 @@ Answer in the user's language, in a few short lines.
 1. Tell them to run this in their own terminal:
 
    ```
-   npx saifuban off
+   npx saifuban@1.1.0 off
    ```
 
    It removes the Saifuban proxy settings from `~/.claude/settings.json` (restoring the backup made at setup). A new Claude Code session then talks to Anthropic directly.

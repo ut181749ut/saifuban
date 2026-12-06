@@ -15,11 +15,11 @@ This is the Claude directory edition of the plugin. It contains no scripts and r
 
 ## What the setup command does (when you run it)
 
-`npx saifuban` is the open-source Saifuban CLI from npm (source: https://github.com/ut181749ut/saifuban). It:
+`npx saifuban@1.1.0` is the open-source Saifuban CLI from npm, pinned to that version. It runs only its own published code (it never downloads other code to run) (source: https://github.com/ut181749ut/saifuban). It:
 
 1. creates a Saifuban account and an agent with your daily budget,
 2. asks before sending your provider API key from the environment to the Saifuban server, where it's stored encrypted and used only to forward your own API calls,
-3. asks before editing `~/.claude/settings.json` so Claude Code goes through the Saifuban proxy (`saifuban.saifuban-app.workers.dev`); a backup is kept and `npx saifuban off` restores it,
+3. asks before editing `~/.claude/settings.json` so Claude Code goes through the Saifuban proxy (`saifuban.saifuban-app.workers.dev`); a backup is kept and `npx saifuban@1.1.0 off` restores it,
 4. opens the dashboard (`ut181749ut.github.io/saifuban/`) in your browser.
 
 You can do the same on the website without running anything.

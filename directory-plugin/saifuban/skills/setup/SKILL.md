@@ -10,13 +10,13 @@ Help the user set up Saifuban's daily spending cap. Answer in the user's languag
 2. Tell them the cap is set up by one command that they run themselves in their own terminal (not through you):
 
    ```
-   npx saifuban --budget 7 --currency USD
+   npx saifuban@1.1.0 --budget 7 --currency USD
    ```
 
    For yen, use `--budget 1000 --currency JPY`. Mention what it does before they run it:
    - creates a Saifuban account and an agent with that daily budget,
    - asks before storing their API key (encrypted) on the Saifuban server, which uses it only to forward their own calls,
-   - asks before pointing Claude Code at the Saifuban proxy in `~/.claude/settings.json` (a backup is kept; `npx saifuban off` puts it back),
+   - asks before pointing Claude Code at the Saifuban proxy in `~/.claude/settings.json` (a backup is kept; `npx saifuban@1.1.0 off` puts it back),
    - opens the dashboard in their browser.
 
    The source is at https://github.com/ut181749ut/saifuban if they want to read it first. If they'd rather not run a command, they can do everything on the website instead: https://ut181749ut.github.io/saifuban/

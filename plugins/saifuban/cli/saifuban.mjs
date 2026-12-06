@@ -8,8 +8,6 @@ import { createInterface } from "node:readline";
 import { existsSync, mkdirSync, readFileSync, writeFileSync, copyFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { tmpdir } from "node:os";
-import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 
 const PROJECT = "https://zrphnuvrsldcycxtdftv.supabase.co/functions/v1";
@@ -51,28 +49,23 @@ const writeConf = (c) => { try { mkdirSync(CONF_DIR, { recursive: true }); write
 
 const args = process.argv.slice(2);
 
-// npx は一度ダウンロードしたものを使い回すので、古い版が動くことがある。
-// 起動時に GitHub の最新版と比べ、違っていれば最新版を動かす(この CLI は1ファイルで依存なし)
-async function runLatestIfOutdated() {
-  // --no-update: Claude プラグインに同梱した版はこれで動かす(外からコードを取ってこない)
+const VERSION = "1.1.0";
+
+// 新しい版が出ていたら、知らせるだけ(よそからコードを取ってきて動かすことはしない)
+async function noticeIfOutdated() {
   if (process.env.SAIFUBAN_NO_UPDATE || args.includes("--no-update")) return;
   try {
-    const ctl = new AbortController();
-    const t = setTimeout(() => ctl.abort(), 4000);
-    const r = await fetch(process.env.SAIFUBAN_CLI_URL || "https://raw.githubusercontent.com/ut181749ut/saifuban/main/cli/saifuban.mjs", { signal: ctl.signal });
-    clearTimeout(t);
+    const r = await fetch("https://registry.npmjs.org/saifuban/latest", { signal: AbortSignal.timeout(3000) });
     if (!r.ok) return;
-    const latest = await r.text();
-    if (!latest.startsWith("#!/usr/bin/env node") || !latest.includes("Saifuban setup in one command")) return;
-    const mine = readFileSync(fileURLToPath(import.meta.url), "utf8");
-    if (latest.replace(/\r\n/g, "\n") === mine.replace(/\r\n/g, "\n")) return;
-    const f = join(tmpdir(), "saifuban-latest.mjs");
-    writeFileSync(f, latest);
-    const res = spawnSync(process.execPath, [f, ...args], { stdio: "inherit", env: { ...process.env, SAIFUBAN_NO_UPDATE: "1" } });
-    process.exit(res.status ?? 1);
-  } catch { /* オフラインなどのときは、手元の版でそのまま進む */ }
+    const latest = String((await r.json()).version || "");
+    const n = (v) => v.split(".").map((x) => parseInt(x, 10) || 0);
+    const [a, b] = [n(latest), n(VERSION)];
+    const newer = a[0] > b[0] || (a[0] === b[0] && (a[1] > b[1] || (a[1] === b[1] && a[2] > b[2])));
+    if (newer) console.log(`\x1b[2mSaifuban ${latest} is out (this is ${VERSION}). Run: npx saifuban@${latest}\x1b[0m`);
+  } catch { /* オフラインなどのときは何もしない */ }
 }
-await runLatestIfOutdated();
+await noticeIfOutdated();
+if (args.includes("--version") || args.includes("-v")) { console.log(VERSION); process.exit(0); }
 const flag = (name) => { const i = args.indexOf("--" + name); return i >= 0 ? args[i + 1] : undefined; };
 if (args.includes("--help") || args.includes("-h")) {
   console.log(`Saifuban: a hard daily cap on your AI agent's API bill.

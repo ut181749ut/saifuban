@@ -1,8 +1,8 @@
 {
   "name": "saifuban",
   "displayName": "Saifuban",
-  "version": "1.0.0",
-  "description": "Ask before your AI spends money, and put a hard daily cap on API usage. Adds the Saifuban MCP server (payment approval) and short guides for setting up the spending cap.",
+  "version": "1.0.1",
+  "description": "Two things, kept separate: Claude asks you before it buys anything (Saifuban MCP server, you approve on your phone), and a hard daily cap on your API bill (set up with one command you run yourself).",
   "author": {
     "name": "ut181749ut",
     "url": "https://github.com/ut181749ut/saifuban"
