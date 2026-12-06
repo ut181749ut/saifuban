@@ -1,0 +1,24 @@
+{
+  "name": "saifuban",
+  "displayName": "Saifuban",
+  "version": "1.0.0",
+  "description": "Ask before your AI spends money, and put a hard daily cap on API usage. Adds the Saifuban MCP server (payment approval) and short guides for setting up the spending cap.",
+  "author": {
+    "name": "ut181749ut",
+    "url": "https://github.com/ut181749ut/saifuban"
+  },
+  "homepage": "https://ut181749ut.github.io/saifuban/",
+  "repository": "https://github.com/ut181749ut/saifuban",
+  "license": "MIT",
+  "keywords": [
+    "budget",
+    "spending-limit",
+    "payments",
+    "approval",
+    "cost"
+  ],
+  "documentationUrl": "https://github.com/ut181749ut/saifuban/tree/main/directory-plugin/saifuban#readme",
+  "supportUrl": "https://github.com/ut181749ut/saifuban/issues",
+  "privacyPolicyUrl": "https://ut181749ut.github.io/saifuban/privacy.html",
+  "termsOfServiceUrl": "https://ut181749ut.github.io/saifuban/terms.html"
+}
