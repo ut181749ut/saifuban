@@ -205,7 +205,7 @@ Or skip the copy-paste and connect with OAuth: add `https://zrphnuvrsldcycxtdftv
 
 | Tool | What it does |
 |---|---|
-| `request_payment` | Ask whether a payment (`merchant`, `amount`, `currency` JPY/USD, `reason`, `recurring` none/week/month/year) is allowed. Waits up to 45 s for phone approval. Returns a single-use `payment_token` when approved. Subscriptions always need your approval, whatever the amount, and the notification shows the yearly cost. Retrying a request that is still pending returns the same request instead of creating a new one (or pass `idempotency_key`). |
+| `request_payment` | Ask whether a payment (`merchant`, `amount`, `currency` JPY/USD, `reason`, `recurring` none/week/month/year) is allowed. Waits up to 45 s for phone approval. Subscriptions always need your approval, whatever the amount, and the notification shows the yearly cost. Retrying a request that is still pending returns the same request instead of creating a new one (or pass `idempotency_key`). |
 | `check_payment_status` | Check whether a pending request was approved. |
 | `list_payments` | The agent's own past requests (filter by merchant / days), so it can check e.g. whether a Spotify charge was already approved this month and avoid paying twice. |
 | `get_budget` | Remaining budget today, this week and this month, per-transaction limit, auto-approve threshold, allowed merchants. |
@@ -214,7 +214,7 @@ Endpoint: `https://zrphnuvrsldcycxtdftv.supabase.co/functions/v1/saifuban-mcp/<y
 
 ## Hard enforcement: single-use payment tokens
 
-Calling `request_payment` is voluntary, so a prompt-injected agent could simply skip it. To make the guard enforceable, every **approved** request comes with a `payment_token` (`sbt_...`):
+Calling `request_payment` is voluntary, so a prompt-injected agent could simply skip it. To make the guard enforceable, every **approved** request made through the HTTP API (`/request`, `/status`) comes with a `payment_token` (`sbt_...`). The MCP server doesn't pass tokens into the chat, so assistants like ChatGPT or Claude never see them:
 
 - single-use, valid for 24 hours
 - bound to the approved merchant and amount
