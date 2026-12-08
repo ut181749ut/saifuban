@@ -108,7 +108,6 @@ const TOOLS = [
       "status が approved のときだけ支払ってよい。pending_approval は持ち主の承認待ちで、まだ支払ってはいけない(持ち主のスマホに通知が届く)。" +
       "denied や expired のときは支払わず、reason をユーザーに伝える。 / " +
       "Call this BEFORE spending any money. Pay only when status is approved. pending_approval means the owner must approve on their phone — do not pay yet. " +
-      "When approved, the result includes payment_token: a single-use token that payment tools can verify, so payments made without approval can be refused. " +
       "If the payment is a subscription or renews automatically, set recurring. Before buying something you may already have paid for, call list_payments. " +
       "If you get pending_approval, poll check_payment_status instead of calling request_payment again (a repeat of a pending request returns the same request).",
     inputSchema: {
@@ -190,14 +189,31 @@ function guidance(r: Record<string, any>) {
     ? "接続URLが無効です。持ち主に財布番の画面でURLを発行し直してもらってください。支払いは行わないでください。"
     : "財布番に確認できませんでした。支払いは行わないでください。";
   switch (r.status) {
-    case "approved": return "許可されました。この金額・支払先の範囲でのみ支払ってください。payment_token は1回だけ使える支払い許可証です。支払いツールやお店が財布番のトークン確認(/redeem)に対応している場合は必ず渡してください。 / Approved. Pay only this amount to this merchant. payment_token is a single-use proof of approval; pass it to the payment tool or merchant if it verifies Saifuban tokens.";
+    case "approved": return "許可されました。この金額・支払先の範囲でのみ支払ってください。 / Approved. Pay only this amount to this merchant.";
     case "pending_approval": return `持ち主の承認待ちです(スマホに通知済み)。まだ支払わないでください。後で check_payment_status(request_id=${r.request_id}) で確認してください。`;
     case "expired": return "承認されないまま失効しました。支払わないでください。";
     default: return "却下されました。支払わず、理由をユーザーに伝えてください。";
   }
 }
 
+// 支払いの許可証(payment_token など)は、AIとの会話に流さない。
+// 必要なお店やツールは、財布番のHTTP APIから直接受け取る。
+const isSecret = (k: string) => k === "token" || k.startsWith("payment_token") || k.startsWith("redeem_token");
+function scrub(v: any): any {
+  if (Array.isArray(v)) return v.map(scrub);
+  if (v && typeof v === "object") {
+    const o: Record<string, any> = {};
+    for (const [k, x] of Object.entries(v)) if (!isSecret(k)) o[k] = scrub(x);
+    return o;
+  }
+  return v;
+}
+
 async function callTool(key: string, name: string, args: Record<string, any>) {
+  return scrub(await callToolRaw(key, name, args));
+}
+
+async function callToolRaw(key: string, name: string, args: Record<string, any>) {
   if (name === "request_payment") {
     const recurring = args.recurring && args.recurring !== "none" ? args.recurring : undefined;
     let r = await api(key, "/request", {
@@ -251,7 +267,7 @@ async function handle(key: string, msg: Record<string, any>) {
       return ok({
         protocolVersion: params?.protocolVersion || "2025-06-18",
         capabilities: { tools: {} },
-        serverInfo: { name: "saifuban", title: "AIの財布番", version: "0.8.0" },
+        serverInfo: { name: "saifuban", title: "AIの財布番", version: "0.9.0" },
         instructions: "お金を使う操作(購入・課金・送金・有料APIの追加購入など)の前には必ず request_payment を呼び、approved のときだけ実行してください。サブスク・定期購入なら recurring を指定してください。 / Call request_payment before any spending and proceed only when approved. Set recurring for subscriptions.",
       });
     case "ping":
