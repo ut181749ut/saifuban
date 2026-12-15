@@ -1,30 +1,25 @@
 # Saifuban for Claude
 
-Saifuban makes your AI ask before it spends money, and can put a hard daily cap on an agent's API bill. Once today's budget is used up, the next API call is refused instead of billed.
+Saifuban makes your AI ask before it spends money. When Claude is about to buy something, pay a bill or start a subscription, it asks Saifuban first, and you approve or decline on your phone.
 
-This is the Claude directory edition of the plugin. It contains no scripts and runs nothing on your machine by itself.
+This is the Claude directory edition of the plugin. It contains no scripts, runs nothing on your machine, and reads no keys or files from your machine.
 
 ## What's in it
 
 | Part | What it does |
 |---|---|
 | MCP server `saifuban` (`https://zrphnuvrsldcycxtdftv.supabase.co/functions/v1/saifuban-mcp`) | Tools `request_payment`, `check_payment_status`, `list_payments`, `get_budget`. Claude calls `request_payment` before spending money; you approve or decline on your phone or the dashboard. Signs in with OAuth the first time it's used. Saifuban never moves money itself. |
-| `/saifuban:setup` | Explains how to set up the daily API spending cap. You run the setup command yourself in your own terminal; Claude doesn't run it. |
-| `/saifuban:status` | Shows what's left of the budget (through the MCP server's `get_budget`) and where to see API spending. |
-| `/saifuban:off` | Explains how to turn the cap off again. |
+| `/saifuban:setup` | Explains how to get started. |
+| `/saifuban:status` | Shows what's left of the budget, through the MCP server's `get_budget`. |
+| `/saifuban:off` | Explains how to stop using Saifuban. |
 
-## What the setup command does (when you run it)
+## What the MCP server receives
 
-`npx saifuban@1.1.0` is the open-source Saifuban CLI from npm, pinned to that version. It runs only its own published code (it never downloads other code to run) (source: https://github.com/ut181749ut/saifuban). It:
+Only what Claude sends with each tool call: the merchant, amount, currency and reason of a payment request, and the request ID when checking one. Sign-in uses OAuth with Saifuban's own server; no other service's credential is involved.
 
-1. creates a Saifuban account and an agent with your daily budget,
-2. asks before sending your provider API key from the environment to the Saifuban server, where it's stored encrypted and used only to forward your own API calls,
-3. asks before editing `~/.claude/settings.json` so Claude Code goes through the Saifuban proxy (`saifuban.saifuban-app.workers.dev`); a backup is kept and `npx saifuban@1.1.0 off` restores it,
-4. opens the dashboard (`ut181749ut.github.io/saifuban/`) in your browser.
+## Optional: a daily cap on an API bill
 
-You can do the same on the website without running anything.
-
-If you use Claude Code with a Pro or Max subscription, you aren't billed per call and don't need the cap.
+Saifuban also offers a hard daily cap on an agent's API bill. That part isn't in this plugin. You set it up on the website, https://ut181749ut.github.io/saifuban/ , and it works as a proxy: you give Saifuban your API key for the provider there (for example an Anthropic API key), Saifuban stores it encrypted and uses it only to forward your own calls. You can delete it on the dashboard at any time. If you use Claude Code with a Pro or Max subscription, you aren't billed per call and don't need it.
 
 ## Privacy and terms
 

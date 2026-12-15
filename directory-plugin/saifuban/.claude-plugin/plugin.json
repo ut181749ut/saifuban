@@ -1,8 +1,8 @@
 {
   "name": "saifuban",
   "displayName": "Saifuban",
-  "version": "1.0.1",
-  "description": "Two things, kept separate: Claude asks you before it buys anything (Saifuban MCP server, you approve on your phone), and a hard daily cap on your API bill (set up with one command you run yourself).",
+  "version": "1.0.2",
+  "description": "Claude asks you before it buys anything: the Saifuban MCP server sends each payment request to your phone for approval, within budgets you set on the dashboard.",
   "author": {
     "name": "ut181749ut",
     "url": "https://github.com/ut181749ut/saifuban"
